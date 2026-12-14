@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0369A1" id="meta-theme-color" />
+  <meta name="description" content="SecuriCheck: 100% on-device phishing link inspector, safe preview sandbox, and incident recovery assistant." />
+  <title>SecuriCheck — Phishing Link Inspector</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Skippable Splash Screen (Auto-fades in 1.2s; tap anywhere to skip) -->
+    <div id="splash-screen" class="splash-screen" role="dialog" aria-label="SecuriCheck Welcome Screen">
+      <img src="./icon.svg" alt="" class="splash-logo" width="84" height="84" />
+      <h1 class="splash-title ltr-preserve">SecuriCheck</h1>
+      <p class="splash-tagline" data-i18n="splashTagline">100% On-Device Phishing Inspector</p>
+      <span class="splash-hint" data-i18n="splashHint">Tap anywhere to continue</span>
+    </div>
+
+    <!-- Top App Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <img src="./icon.svg" alt="" class="brand-logo" width="36" height="36" />
+        <div>
+          <h1 class="brand-name ltr-preserve">SecuriCheck</h1>
+          <span class="privacy-pill" data-i18n="privacyBadge">100% On-Device · Private</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          id="lang-toggle"
+          class="icon-btn"
+          type="button"
+          aria-label="Switch language between English and Urdu"
+          title="English / اردو"
+        >
+          <span id="lang-label">اردو</span>
+        </button>
+
+        <button
+          id="theme-toggle"
+          class="icon-btn"
+          type="button"
+          aria-label="Toggle dark mode"
+          aria-pressed="false"
+          title="Switch Light / Cyber-Dark Theme"
+        >
+          <span id="theme-icon" aria-hidden="true">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Scrollable Viewport -->
+    <main id="main-content" class="app-main">
+      <!-- TAB 1: SCAN (HOME) -->
+      <section id="view-scan" class="view-panel" role="tabpanel" aria-labelledby="tab-scan">
+        <div class="section-intro">
+          <h2 data-i18n="scanTitle">Inspect a Suspicious Link</h2>
+          <p class="muted-text" data-i18n="scanSubtitle">
+            Paste a URL, a copied Gmail button, or a full WhatsApp message. Links stay non-clickable and are checked locally.
+          </p>
+        </div>
+
+        <div class="card">
+          <div class="label-row">
+            <label for="url-input" class="field-label" data-i18n="inputLabel">
+              Suspicious link or message text
+            </label>
+            <button id="btn-clear" class="text-link-btn" type="button" data-i18n="btnClear">Clear</button>
+          </div>
+
+          <textarea
+            id="url-input"
+            class="text-input ltr-preserve"
+            rows="3"
+            placeholder="e.g. https://gmai1-verify-account.xyz/login"
+            aria-describedby="input-help input-error"
+          ></textarea>
+
+          <div id="input-error" class="inline-error" role="alert" hidden></div>
+
+          <p id="input-help" class="helper-text" data-i18n="inputHelp">
+            Tip: Long-press any chat message or email button and tap Copy Link Address so you never accidentally open it.
+          </p>
+
+          <div class="btn-row">
+            <button id="btn-paste" class="btn btn-secondary" type="button" data-i18n="btnPaste">
+              📋 Paste
+            </button>
+            <button id="btn-scan" class="btn btn-primary" type="button" data-i18n="btnScan">
+              🔍 Inspect Link
+            </button>
+          </div>
+        </div>
+
+        <!-- Quick Demo Samples (4 Pre-Attentive Colored Chips) -->
+        <div class="card">
+          <h3 class="card-title" data-i18n="samplesTitle">Try a Quick Sample</h3>
+          <p class="helper-text" data-i18n="samplesSubtitle">
+            Test how SecuriCheck flags safe, shortened, cloud-hosted, and spoofed URLs:
+          </p>
+          <div class="chip-group">
+            <button class="chip" type="button" data-sample="safe">
+              <span class="chip-icon icon-safe" aria-hidden="true">✔</span>
+              <span data-i18n="sampleSafe">Safe Site</span>
+            </button>
+            <button class="chip" type="button" data-sample="suspicious">
+              <span class="chip-icon icon-warn" aria-hidden="true">⚠</span>
+              <span data-i18n="sampleSuspicious">Shortened Link</span>
+            </button>
+            <button class="chip" type="button" data-sample="cloudphish">
+              <span class="chip-icon icon-danger" aria-hidden="true">✖</span>
+              <span data-i18n="sampleCloud">Cloud Phish</span>
+            </button>
+            <button class="chip" type="button" data-sample="phishing">
+              <span class="chip-icon icon-danger" aria-hidden="true">✖</span>
+              <span data-i18n="samplePhishing">Fake Gmail</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Verdict Container -->
+        <div id="scan-result-area" aria-live="polite">
+          <div class="card empty-state">
+            <div class="empty-icon" aria-hidden="true">🛡️</div>
+            <h3 data-i18n="emptyScanTitle">Ready to Inspect</h3>
+            <p class="muted-text" data-i18n="emptyScanDesc">
+              Paste a link or tap a sample above to view its risk level, plain-language warning reasons, and technical breakdown.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SAFE PREVIEW SANDBOX -->
+      <section id="view-sandbox" class="view-panel" role="tabpanel" aria-labelledby="tab-sandbox" hidden>
+        <div class="section-intro">
+          <h2 data-i18n="sandboxTitle">Safe Preview Sandbox</h2>
+          <p class="muted-text" data-i18n="sandboxSubtitle">
+            Inspect URL anatomy and tracking parameters safely—scripts, cookies, and live browsing are blocked.
+          </p>
+        </div>
+
+        <div id="sandbox-content"></div>
+      </section>
+
+      <!-- TAB 3: INCIDENTS & RECOVERY CHECKLIST -->
+      <section id="view-incidents" class="view-panel" role="tabpanel" aria-labelledby="tab-incidents" hidden>
+        <div class="section-intro">
+          <h2 data-i18n="incidentsTitle">Incident Log &amp; Recovery</h2>
+          <p class="muted-text" data-i18n="incidentsSubtitle">
+            Track suspicious messages locally and follow guided recovery steps if you tapped a bad link.
+          </p>
+        </div>
+
+        <div class="incidents-controls">
+          <div class="chip-group" style="margin-top: 0;">
+            <button class="chip filter-chip active" type="button" data-filter="all" data-i18n="filterAll">All</button>
+            <button class="chip filter-chip" type="button" data-filter="active" data-i18n="filterActive">In Progress</button>
+            <button class="chip filter-chip" type="button" data-filter="secured" data-i18n="filterSecured">Secured</button>
+          </div>
+          <div class="btn-row" style="margin-top: 8px;">
+            <button id="btn-manual-log" class="btn btn-secondary" type="button" data-i18n="btnManualLog">
+              ➕ Log Incident
+            </button>
+            <button id="btn-wipe-all" class="btn btn-outline-danger" type="button" data-i18n="btnWipeAll">
+              🗑️ Wipe All
+            </button>
+          </div>
+        </div>
+
+        <div id="incidents-list" class="incidents-stack" aria-live="polite"></div>
+      </section>
+
+      <!-- TAB 4: GUIDE, PRIVACY & HCI MAP -->
+      <section id="view-guide" class="view-panel" role="tabpanel" aria-labelledby="tab-guide" hidden>
+        <div class="section-intro">
+          <h2 data-i18n="guideTitle">Safety Guide &amp; Privacy</h2>
+          <p class="muted-text" data-i18n="guideSubtitle">
+            Learn how to copy links safely (including email buttons), manage your local privacy, and view HCI principles.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" data-i18n="copyGuideTitle">How to Copy a Link Without Opening It</h3>
+          <ol class="step-list">
+            <li data-i18n="copyStep1">In WhatsApp or Instagram: long-press the entire message and tap Copy or Share → SecuriCheck.</li>
+            <li data-i18n="copyStep2">For clickable Gmail buttons (like "Review Options"): long-press on mobile or right-click on PC and tap "Copy link address".</li>
+            <li data-i18n="copyStep3">Paste it into SecuriCheck—even copied HTML buttons are extracted safely without opening your browser.</li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3 class="card-title" data-i18n="privacyCardTitle">Zero-Upload Privacy Guarantee</h3>
+          <p class="muted-text" data-i18n="privacyCardDesc">
+            All link checks and incident records run 100% inside your device's browser. Nothing is sent to any server, developer, or third party.
+          </p>
+          <button id="btn-guide-wipe" class="btn btn-outline-danger btn-full" style="margin-top: 12px;" type="button" data-i18n="btnWipeDevice">
+            🗑️ Wipe All Local Data From This Device
+          </button>
+        </div>
+
+        <!-- Bilingual Collapsible HCI Reference Card (Progressive Disclosure) -->
+        <details class="card accordion-card">
+          <summary class="accordion-summary" data-i18n="hciAccordionTitle">
+            🎓 About &amp; HCI Principles Applied
+          </summary>
+          <ul id="hci-accordion-list" class="hci-list"></ul>
+        </details>
+      </section>
+    </main>
+
+    <!-- Bottom Thumb-Zone Navigation -->
+    <nav class="bottom-nav" role="tablist" aria-label="Main Navigation">
+      <button id="tab-scan" class="nav-item active" role="tab" aria-selected="true" aria-controls="view-scan" data-target="view-scan" type="button">
+        <span class="nav-icon" aria-hidden="true">🔍</span>
+        <span class="nav-label" data-i18n="navScan">Scan</span>
+      </button>
+
+      <button id="tab-sandbox" class="nav-item" role="tab" aria-selected="false" aria-controls="view-sandbox" data-target="view-sandbox" type="button">
+        <span class="nav-icon" aria-hidden="true">🧪</span>
+        <span class="nav-label" data-i18n="navSandbox">Sandbox</span>
+      </button>
+
+      <button id="tab-incidents" class="nav-item" role="tab" aria-selected="false" aria-controls="view-incidents" data-target="view-incidents" type="button">
+        <span class="nav-icon" aria-hidden="true">📋</span>
+        <span class="nav-label" data-i18n="navIncidents">Incidents</span>
+      </button>
+
+      <button id="tab-guide" class="nav-item" role="tab" aria-selected="false" aria-controls="view-guide" data-target="view-guide" type="button">
+        <span class="nav-icon" aria-hidden="true">📘</span>
+        <span class="nav-label" data-i18n="navGuide">Guide</span>
+      </button>
+    </nav>
+
+    <!-- Specific 2-Step Confirmation Modal (Sandbox Friction & Wipe All Data) -->
+    <div id="confirm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+      <div class="modal-sheet">
+        <h3 id="confirm-title" class="modal-title"></h3>
+        <p id="confirm-desc" class="muted-text"></p>
+        <div id="confirm-details" class="modal-detail-box" hidden></div>
+        <div class="modal-actions">
+          <button id="confirm-cancel" class="btn btn-secondary btn-full" type="button"></button>
+          <button id="confirm-ok" class="btn btn-danger-solid btn-full" type="button"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Log Incident & Adaptive Recovery Setup Modal (Single-Column Form) -->
+    <div id="log-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="log-modal-title" hidden>
+      <div class="modal-sheet">
+        <h3 id="log-modal-title" class="modal-title" data-i18n="logModalTitle">Log Incident &amp; Build Recovery Steps</h3>
+        <form id="log-form" class="log-form">
+          <div class="form-group">
+            <label for="log-url-input" class="field-label" data-i18n="logUrlLabel">Suspicious Link / Reference</label>
+            <input id="log-url-input" type="text" class="single-input ltr-preserve" placeholder="https://..." />
+          </div>
+
+          <div class="form-group">
+            <label for="log-source" class="field-label" data-i18n="logSourceLabel">Where did you receive it?</label>
+            <select id="log-source" class="single-input"></select>
+          </div>
+
+          <fieldset class="form-group impact-fieldset">
+            <legend class="field-label" data-i18n="logImpactLabel">What happened?</legend>
+            <label class="radio-card">
+              <input type="radio" name="log-impact" value="received" checked />
+              <span data-i18n="impactReceived">Only received it (did not click)</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="log-impact" value="clicked" />
+              <span data-i18n="impactClicked">I tapped / opened the link</span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="log-impact" value="credentials" />
+              <span data-i18n="impactCreds">I entered a password, OTP, or details</span>
+            </label>
+          </fieldset>
+
+          <div class="form-group">
+            <label for="log-note" class="field-label" data-i18n="logNoteLabel">Short note (Optional)</label>
+            <input id="log-note" type="text" class="single-input" placeholder="e.g. Fake Cloud Storage reminder email" />
+          </div>
+
+          <div class="btn-row">
+            <button id="log-cancel" class="btn btn-secondary" type="button" data-i18n="btnCancel">Cancel</button>
+            <button id="log-save" class="btn btn-primary" type="submit" data-i18n="btnSaveIncident">Save &amp; Start Checklist</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Accessible Toast Notification (with optional Undo button) -->
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+      <span id="toast-msg"></span>
+      <button id="toast-undo" class="toast-undo-btn" type="button" hidden>Undo</button>
+    </div>
+  </div>
+
+  <!-- Clean Modular Script Load Order -->
+  <script src="./analyzer.js"></script>
+  <script src="./incidents.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
