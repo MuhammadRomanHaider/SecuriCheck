@@ -28,7 +28,7 @@
 
 | Adaptive Recovery Checklist | Cyber-Dark Mode | Real Gmail Phishing Case |
 | :---: | :---: | :---: |
-| ![Incident Secured](./screenshots/04_incident_secured.png) | ![Dark Mode](./screenshots/05_dark_mode.png) | ![Gmail Phishing Case](./screenshots/06_gmail_phish_case.png) |
+| ![Incident Secured](./screenshots/04_incident_secured.png) | ![Urdu-Mode](./screenshots/07_Urdu_mode.png) ![Dark Mode](./screenshots/05_dark_mode.png) | ![Gmail Phishing Case](./screenshots/06_gmail_phish_case.png) |
 
 ## 🎓 HCI Principles Applied
 
